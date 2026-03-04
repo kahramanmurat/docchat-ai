@@ -1,123 +1,135 @@
-# 📄 DocChat AI — RAG-Powered Document Q&A
+# DocChat AI — 5G Network Intelligence
 
-An AI-powered chatbot that lets you upload PDF documents and ask questions about their content using **Retrieval Augmented Generation (RAG)**.
-
-Built with **LangChain**, **OpenAI**, **FAISS**, and **Streamlit**.
+RAG-powered document Q&A built for telecom engineers. Upload 3GPP specs, troubleshooting guides, and network docs — then chat, analyze KPIs, and search across your knowledge base.
 
 ![Python](https://img.shields.io/badge/Python-3.9+-blue)
+![React](https://img.shields.io/badge/React-19-61dafb)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)
 ![LangChain](https://img.shields.io/badge/LangChain-0.3-green)
 ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-orange)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.40-red)
 
 ---
 
 ## Features
 
-- **Upload multiple PDFs** and chat with their contents
-- **RAG pipeline**: documents are chunked, embedded, and stored in a FAISS vector database for fast semantic search
-- **Conversational memory**: follow-up questions maintain context from earlier in the conversation
-- **Source citations**: every answer shows which pages and sections were used
-- **Cost-efficient**: uses `text-embedding-3-small` for embeddings and `gpt-4o-mini` for chat
+- **Chat with Docs** — Ask questions about uploaded 3GPP specs and get answers with source citations
+- **KPI Troubleshooter** — Enter network KPI values, describe the problem, get root cause analysis and parameter recommendations
+- **3GPP Spec Search** — Semantic search across all uploaded specifications
+- **Conversational memory** — Follow-up questions maintain context
+- **Source citations** — Every answer shows which documents and pages were used
 
 ## Architecture
 
 ```
-PDF Upload → PyPDF Loader → Text Splitter (1000-char chunks)
-    → OpenAI Embeddings → FAISS Vector Store
-        → User Question → Semantic Retrieval (top 4 chunks)
+React UI (Vite + Tailwind)
+    ↓ /api proxy
+FastAPI Backend
+    ↓
+Upload → PyPDF/TextLoader → Text Splitter (1500-char chunks)
+    → OpenAI Embeddings (text-embedding-3-small) → FAISS Vector Store
+        → User Question → Semantic Retrieval (top 8 chunks)
             → LangChain ConversationalRetrievalChain
                 → GPT-4o-mini generates answer with sources
 ```
 
 ## Tech Stack
 
-| Component         | Technology                |
-|-------------------|---------------------------|
-| LLM               | OpenAI GPT-4o-mini        |
-| Embeddings        | OpenAI text-embedding-3-small |
-| Vector Store      | FAISS (local, no server)  |
-| RAG Framework     | LangChain                 |
-| Document Loading  | PyPDF                     |
-| Frontend          | Streamlit                 |
-| Memory            | ConversationBufferMemory  |
+| Component       | Technology                    |
+|-----------------|-------------------------------|
+| Frontend        | React 19, Vite, Tailwind CSS  |
+| Backend         | FastAPI, Uvicorn              |
+| LLM             | OpenAI GPT-4o-mini            |
+| Embeddings      | OpenAI text-embedding-3-small |
+| Vector Store    | FAISS (local, no server)      |
+| RAG Framework   | LangChain                     |
+| Document Loading| PyPDF, TextLoader             |
+| Memory          | ConversationBufferMemory      |
 
 ## Quick Start
 
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/docchat-ai.git
+git clone https://github.com/kahramanmurat/docchat-ai.git
 cd docchat-ai
 ```
 
-### 2. Install dependencies
+### 2. Install Python dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Set up your API key
-
-Either create a `.env` file:
+### 3. Install frontend dependencies
 
 ```bash
-cp .env.example .env
-# Edit .env and add your OpenAI API key
+cd docchat-ui
+npm install
+cd ..
 ```
-
-Or enter it directly in the app sidebar.
 
 ### 4. Run the app
 
+Start both servers (two terminals):
+
 ```bash
-streamlit run app.py
+# Terminal 1 — Backend
+uvicorn api:app --reload --port 8000
+
+# Terminal 2 — Frontend
+cd docchat-ui && npm run dev
 ```
 
-The app opens at `http://localhost:8501`
+Open **http://localhost:5173**
 
 ### 5. Use it
 
 1. Enter your OpenAI API key in the sidebar
-2. Upload one or more PDFs
-3. Click "Process Documents"
-4. Start asking questions!
-
-## Example Use Cases
-
-- **Legal**: Upload contracts and ask "What are the termination clauses?"
-- **Research**: Upload papers and ask "What methodology was used?"
-- **Business**: Upload reports and ask "What was Q3 revenue?"
-- **Telecom**: Upload 3GPP specs and ask "What are the KPI thresholds for 5G NR?"
+2. Upload 3GPP PDFs or troubleshooting guides (.md, .txt)
+3. Click **Process Documents**
+4. **Chat** — Ask questions about your specs
+5. **KPI Troubleshooter** — Enter KPI values and describe network issues
+6. **3GPP Search** — Search for specific parameters or procedures
 
 ## Project Structure
 
 ```
 docchat-ai/
-├── app.py              # Main Streamlit application
-├── requirements.txt    # Python dependencies
-├── .env.example        # API key template
-└── README.md           # This file
+├── api.py                          # FastAPI backend (REST endpoints)
+├── app.py                          # Legacy Streamlit app
+├── requirements.txt                # Python dependencies
+├── 5g_troubleshooting_knowledge_base.md
+├── docchat-ui/                     # React frontend
+│   ├── src/
+│   │   ├── App.jsx                 # App shell, state management
+│   │   ├── api/client.js           # API client (fetch wrappers)
+│   │   └── components/
+│   │       ├── MainContent.jsx     # Chat, KPI, Search panels
+│   │       └── Sidebar.jsx         # Settings, file upload, mode selector
+│   ├── vite.config.js              # Vite + Tailwind + API proxy
+│   └── package.json
+└── README.md
 ```
 
-## How It Works
+## API Endpoints
 
-1. **Document Ingestion**: PDFs are loaded and split into 1000-character chunks with 200-character overlap to preserve context at boundaries
-2. **Embedding**: Each chunk is converted to a vector using OpenAI's `text-embedding-3-small` model
-3. **Storage**: Vectors are stored in a local FAISS index for fast similarity search
-4. **Retrieval**: When you ask a question, the 4 most semantically similar chunks are retrieved
-5. **Generation**: GPT-4o-mini generates an answer using ONLY the retrieved context, reducing hallucinations
-6. **Memory**: Conversation history is maintained so follow-up questions work naturally
+| Endpoint         | Method | Description                        |
+|------------------|--------|------------------------------------|
+| `/api/upload`    | POST   | Upload files + API key, get session |
+| `/api/chat`      | POST   | Ask a question about your docs     |
+| `/api/kpi`       | POST   | Analyze KPI values + get fixes     |
+| `/api/search`    | POST   | Semantic search across documents   |
 
 ## Cost Estimate
 
 - Embedding a 100-page PDF: ~$0.01
 - Each question: ~$0.005
-- Total for a typical session: less than $0.10
+- Typical session: < $0.10
 
 ## Author
 
-**Murat** — AI & Data Engineer with 15+ years of production experience in telecom data systems at Samsung, Verizon, and Sprint/T-Mobile. Combining deep data engineering expertise with modern AI capabilities.
+**Murat** — AI & Data Engineer with 15+ years of production experience in telecom data systems at Samsung, Verizon, and Sprint/T-Mobile.
 
 ## License
 
-MIT License — feel free to use and modify.
+MIT License
