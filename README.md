@@ -128,7 +128,7 @@ docchat-ai/
 
 ## Author
 
-**Murat** — AI & Data Engineer with 15+ years of production experience in telecom data systems at Samsung, Verizon, and Sprint/T-Mobile.
+**Murat Kahraman** — AI & Data Engineer with 7+ years of data engineering experience within a 15-year career in mobile wireless systems.
 
 ## License
 
